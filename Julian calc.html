@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Julian Date Pro</title>
+    <style>
+        :root { --primary: #007aff; --bg: #f2f2f7; --card: #ffffff; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .card { background: var(--card); padding: 24px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); width: 100%; max-width: 350px; }
+        h2 { font-size: 1.2rem; margin-bottom: 1rem; color: #333; text-align: center; }
+        
+        /* Mobile-friendly input */
+        input { 
+            width: 100%; padding: 16px; font-size: 1.5rem; border: 2px solid #e5e5ea; 
+            border-radius: 12px; box-sizing: border-box; text-align: center; font-weight: bold;
+            -webkit-appearance: none; /* Removes iOS inner shadow */
+        }
+        input:focus { border-color: var(--primary); outline: none; background-color: #f9f9ff; }
+
+        .result-box { 
+            margin-top: 20px; padding: 15px; border-radius: 12px; 
+            background: #f8f9fa; min-height: 80px; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center;
+        }
+        .date-text { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin: 5px 0; }
+        
+        button {
+            margin-top: 10px; background: var(--primary); color: white; border: none;
+            padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: pointer;
+            transition: opacity 0.2s; visibility: hidden;
+        }
+        button:active { opacity: 0.7; }
+        .visible { visibility: visible; }
+        .error { color: #ff3b30; font-size: 0.9rem; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Julian Date Converter</h2>
+    <input type="text" id="julianInput" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="YDDD (e.g. 6001)">
+    
+    <div class="result-box" id="resultArea">
+        <div style="color: #8e8e93;">Enter 4 digits to convert</div>
+    </div>
+    <div style="text-align: center;">
+        <button id="copyBtn">Copy Date</button>
+    </div>
+</div>
+
+<script>
+    const input = document.getElementById('julianInput');
+    const resultArea = document.getElementById('resultArea');
+    const copyBtn = document.getElementById('copyBtn');
+
+    input.addEventListener('input', (e) => {
+        let val = e.target.value.replace(/\D/g, ''); // Remove non-numbers
+        e.target.value = val;
+
+        if (val.length === 4) {
+            convertJulian(val);
+        } else {
+            resultArea.innerHTML = '<div style="color: #8e8e93;">Enter 4 digits to convert</div>';
+            copyBtn.classList.remove('visible');
+        }
+    });
+
+    function convertJulian(val) {
+        const yearDigit = parseInt(val[0]);
+        const dayOfYear = parseInt(val.substring(1));
+        const currentYear = new Date().getFullYear();
+        const decadeStart = Math.floor(currentYear / 10) * 10;
+        const targetYear = decadeStart + yearDigit;
+
+        const date = new Date(targetYear, 0); 
+        const isLeap = (targetYear % 4 === 0 && targetYear % 100 !== 0) || (targetYear % 400 === 0);
+        const maxDays = isLeap ? 366 : 365;
+
+        if (dayOfYear < 1 || dayOfYear > maxDays) {
+            resultArea.innerHTML = `<div class="error">Invalid day: ${dayOfYear}<br>${targetYear} has ${maxDays} days.</div>`;
+            return;
+        }
+
+        date.setDate(dayOfYear);
+        const dd = String(date.getDate()).padStart(2, '0');
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const finalDate = `${dd}/${mm}/${targetYear}`;
+
+        resultArea.innerHTML = `
+            <div style="font-size: 0.8rem; color: #8e8e93;">CALENDAR DATE</div>
+            <div class="date-text" id="formattedDate">${finalDate}</div>
+        `;
+        copyBtn.classList.add('visible');
+    }
+
+    copyBtn.addEventListener('click', () => {
+        const text = document.getElementById('formattedDate').innerText;
+        navigator.clipboard.writeText(text);
+        const originalText = copyBtn.innerText;
+        copyBtn.innerText = "Copied!";
+        setTimeout(() => copyBtn.innerText = originalText, 1500);
+    });
+</script>
+
+</body>
+</html>
